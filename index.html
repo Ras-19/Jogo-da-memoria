@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo da Memória </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a3a2a 0%, #0d2137 50%, #1a1a3a 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            text-align: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        #tela-inicial {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #1a2a3a 0%, #0a0a1a 100%);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            padding: 30px 20px;
+        }
+
+        #tela-inicial .logo-icone {
+            font-size: 4em;
+            animation: flutuar 2s ease-in-out infinite;
+        }
+
+        @keyframes flutuar {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        #tela-inicial h1 {
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+            letter-spacing: 4px;
+        }
+
+        #config-container {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 20px;
+            padding: 25px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-width: 420px;
+            width: 90%;
+            backdrop-filter: blur(10px);
+        }
+
+        .config-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            text-align: left;
+        }
+
+        .config-label {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.8;
+            color: #aac8e0;
+        }
+
+        .config-select {
+            padding: 12px 15px;
+            font-size: 15px;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            transition: all 0.3s;
+            font-family: inherit;
+            appearance: none;
+            -webkit-appearance: none;
+            width: 100%;
+        }
+
+        .config-select:hover {
+            border-color: #ffd700;
+        }
+
+        .select-wrapper {
+            position: relative;
+        }
+
+        .select-wrapper::after {
+            content: '▼';
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #ffd700;
+            font-size: 0.7em;
+        }
+
+        #btn-iniciar {
+            padding: 16px 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            border: 3px solid #ffd700;
+            border-radius: 50px;
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.2) 0%, rgba(255, 165, 0, 0.2) 100%);
+            color: #ffd700;
+            letter-spacing: 3px;
+            transition: all 0.4s;
+            font-family: inherit;
+            text-transform: uppercase;
+            width: 100%;
+            margin-top: 5px;
+        }
+
+        #btn-iniciar:hover {
+            background: linear-gradient(135deg, rgba(255, 215, 0, 0.4) 0%, rgba(255, 165, 0, 0.4) 100%);
+            box-shadow: 0 0 40px rgba(255, 215, 0, 0.5);
+            transform: scale(1.03);
+        }
+
+        #jogo-container {
+            display: none;
+        }
+
+        #jogo-container.visivel {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            margin: 15px 0 5px;
+            font-size: 2.2em;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            letter-spacing: 3px;
+        }
+
+        #painel {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin: 15px auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            max-width: 850px;
+            backdrop-filter: blur(10px);
+        }
+
+        .painel-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .painel-label {
+            font-size: 0.75em;
+            opacity: 0.7;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .painel-value {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        button {
+            padding: 10px 18px;
+            font-size: 15px;
+            cursor: pointer;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #ffd700;
+        }
+
+        #tabuleiro {
+            display: grid;
+            gap: 10px;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 20px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        #tabuleiro.facil {
+            grid-template-columns: repeat(4, 80px);
+        }
+        #tabuleiro.medio {
+            grid-template-columns: repeat(6, 75px);
+        }
+        #tabuleiro.dificil {
+            grid-template-columns: repeat(8, 68px);
+        }
+
+        .carta-container {
+            width: 100%;
+            aspect-ratio: 3/4;
+            cursor: pointer;
+            perspective: 800px;
+        }
+
+        .carta-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .carta-inner.virada {
+            transform: rotateY(180deg);
+        }
+
+        .carta-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .carta-costas {
+            background: linear-gradient(135deg, #c41e3a 0%, #8b0000 50%, #c41e3a 100%);
+            border: 3px solid #ffd700;
+            transform: rotateY(0deg);
+        }
+
+        .carta-frente {
+            background: linear-gradient(135deg, #fffef0 0%, #fff8dc 50%, #fffef0 100%);
+            border: 3px solid #ffd700;
+            transform: rotateY(180deg);
+            color: #333;
+        }
+
+        #overlay-memorizacao {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 50;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            pointer-events: none;
+        }
+
+        #overlay-memorizacao.mostrar {
+            display: flex;
+        }
+
+        #contador-memorizacao {
+            font-size: 6em;
+            font-weight: bold;
+            color: #ffd700;
+            animation: pulsar 1s ease-in-out infinite;
+        }
+
+        @keyframes pulsar {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        #texto-memorizacao {
+            font-size: 1.5em;
+            margin-top: 20px;
+            letter-spacing: 3px;
+        }
+
+        #barra-progresso-container {
+            width: 300px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        #barra-progresso-preenchimento {
+            height: 100%;
+            background: #ffd700;
+            border-radius: 4px;
+            transition: width 0.3s linear;
+        }
+
+        @media (max-width: 700px) {
+            #tela-inicial h1 {
+                font-size: 1.8em;
+            }
+            #config-container {
+                padding: 20px;
+                gap: 14px;
+            }
+            #tabuleiro.facil {
+                grid-template-columns: repeat(4, 60px);
+                gap: 6px;
+            }
+            #tabuleiro.medio {
+                grid-template-columns: repeat(4, 55px);
+                gap: 5px;
+            }
+            #tabuleiro.dificil {
+                grid-template-columns: repeat(5, 50px);
+                gap: 4px;
+            }
+            .carta-face {
+                font-size: 1.8em;
+            }
+            #painel {
+                gap: 10px;
+                padding: 10px;
+            }
+            #contador-memorizacao {
+                font-size: 4em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TELA INICIAL -->
+    <div id="tela-inicial">
+        <div class="logo-icone">🧠</div>
+        <h1>JOGO DA MEMÓRIA</h1>
+
+        <div id="config-container">
+            <div class="config-item">
+                <span class="config-label">🐾 Tema</span>
+                <div class="select-wrapper">
+                    <select class="config-select" id="tema-select-inicial">
+                        <option value="animais">🐾 Animais</option>
+                        <option value="frutas">🍎 Frutas</option>
+                        <option value="esportes">⚽ Esportes</option>
+                        <option value="comida">🍕 Comida</option>
+                        <option value="transporte">🚗 Transporte</option>
+                        <option value="simbolos">💎 Símbolos</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="config-item">
+                <span class="config-label">📊 Dificuldade</span>
+                <div class="select-wrapper">
+                    <select class="config-select" id="dificuldade-select-inicial">
+                        <option value="facil">⭐ Fácil (8 pares)</option>
+                        <option value="medio" selected>⭐⭐ Médio (18 pares)</option>
+                        <option value="dificil">⭐⭐⭐ Difícil (32 pares)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="config-item">
+                <span class="config-label">⏱️ Tempo de Memorização</span>
+                <div class="select-wrapper">
+                    <select class="config-select" id="tempo-memorizacao-select-inicial">
+                        <option value="3">3 segundos</option>
+                        <option value="5" selected>5 segundos</option>
+                        <option value="8">8 segundos</option>
+                        <option value="10">10 segundos</option>
+                    </select>
+                </div>
+            </div>
+
+            <button id="btn-iniciar" onclick="iniciarJogo()">🎮 INICIAR JOGO</button>
+        </div>
+
+        <span style="font-size:0.75em; opacity:0.4;">v2.1</span>
+    </div>
+
+    <!-- JOGO -->
+    <div id="jogo-container">
+        <h1>🧠 JOGO DA MEMÓRIA</h1>
+
+        <div id="overlay-memorizacao">
+            <div id="contador-memorizacao">5</div>
+            <div id="texto-memorizacao">MEMORIZE AS CARTAS!</div>
+            <div id="barra-progresso-container">
+                <div id="barra-progresso-preenchimento" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <div id="painel">
+            <div class="painel-item">
+                <span class="painel-label">Tema</span>
+                <span class="painel-value" id="tema-atual">🐾 Animais</span>
+            </div>
+            <div class="painel-item">
+                <span class="painel-label">Dificuldade</span>
+                <span class="painel-value" id="dificuldade-atual">⭐⭐ Médio</span>
+            </div>
+            <button onclick="voltarInicio()">🏠 Início</button>
+            <button onclick="novoJogo()">🔄 Reiniciar</button>
+        </div>
+
+        <div id="container-tabuleiro">
+            <div id="tabuleiro" class="medio"></div>
+        </div>
+    </div>
+
+    <script>
+        const temas = {
+            animais: ["🐼", "🐯", "🐸", "🐵", "🐰", "🐱", "🐶", "🦊", "🦁", "🐮", "🐷", "🐨", "🐔", "🦄", "🐙", "🐢", "🐧", "🐬", "🐠", "🦜", "🐘", "🦒", "🐪", "🦉", "🐝", "🐞", "🦋", "🐌", "🦀", "🐳", "🦈", "🐊"],
+            frutas: ["🍎", "🍊", "🍋", "🍇", "🍓", "🍑", "🍒", "🥝", "🍌", "🍉", "🍍", "🥭", "🍐", "🍏", "🫐", "🍈", "🥥", "🍅", "🥑", "🌽", "🥕", "🥦", "🍄", "🧅", "🍆", "🥒", "🌶️", "🫑", "🧄", "🥬", "🥜", "🌰"],
+            esportes: ["⚽", "🏀", "🏈", "⚾", "🥎", "🎾", "🏐", "🏉", "🎱", "🏓", "🏸", "🥅", "🏒", "🏑", "🥍", "🏏", "⛳", "🎣", "🤿", "🥊", "🥋", "⛸️", "🛹", "🛼", "🏹", "🎯", "🪁", "🤸", "🏋️", "🚴", "🏊", "🏄"],
+            comida: ["🍕", "🍔", "🍟", "🌭", "🍿", "🧁", "🍩", "🍪", "🎂", "🍰", "🧇", "🥞", "🍞", "🥐", "🍳", "🥓", "🧀", "🍜", "🍝", "🌮", "🌯", "🍣", "🍱", "🥟", "🍚", "🥘", "🍲", "🫕", "🧆", "🥙", "🍤", "🥠"],
+            transporte: ["🚗", "🚕", "🚌", "🚎", "🏎️", "🚓", "🚑", "🚒", "🚜", "🚲", "🛵", "🏍️", "🚅", "🚂", "✈️", "🚁", "🛸", "🚀", "⛵", "🚢", "🛶", "🚤", "🛳️", "⛴️", "🚃", "🚋", "🚞", "🚝", "🚄", "🚈", "🚆", "🚇"],
+            simbolos: ["💎", "🔮", "🎭", "🎪", "🎨", "🎵", "🎬", "🎮", "🕹️", "👾", "🤖", "👻", "🎃", "🎄", "🎁", "🎀", "🌟", "⭐", "🔥", "💧", "🌈", "❄️", "🎯", "🔔", "💀", "👑", "🗝️", "⏰", "📷", "🔭", "🧲", "🧩"]
+        };
+
+        const nomesTemas = { animais: '🐾 Animais', frutas: '🍎 Frutas', esportes: '⚽ Esportes', comida: '🍕 Comida', transporte: '🚗 Transporte', simbolos: '💎 Símbolos' };
+        const nomesDificuldades = { facil: '⭐ Fácil', medio: '⭐⭐ Médio', dificil: '⭐⭐⭐ Difícil' };
+        const dificuldades = { facil: { pares: 8, grid: 'facil' }, medio: { pares: 18, grid: 'medio' }, dificil: { pares: 32, grid: 'dificil' } };
+
+        let estado = {
+            tema: 'animais',
+            dificuldade: 'medio',
+            pares: 18,
+            tempoMemorizacao: 5
+        };
+
+        function iniciarJogo() {
+            estado.tema = document.getElementById('tema-select-inicial').value;
+            estado.dificuldade = document.getElementById('dificuldade-select-inicial').value;
+            estado.pares = dificuldades[estado.dificuldade].pares;
+            estado.tempoMemorizacao = parseInt(document.getElementById('tempo-memorizacao-select-inicial').value);
+
+            document.getElementById('tema-atual').textContent = nomesTemas[estado.tema];
+            document.getElementById('dificuldade-atual').textContent = nomesDificuldades[estado.dificuldade];
+
+            document.getElementById('tela-inicial').style.display = 'none';
+            document.getElementById('jogo-container').classList.add('visivel');
+            document.getElementById('jogo-container').style.display = 'block';
+
+            novoJogo();
+        }
+
+        function voltarInicio() {
+            document.getElementById('jogo-container').style.display = 'none';
+            document.getElementById('jogo-container').classList.remove('visivel');
+            document.getElementById('tela-inicial').style.display = 'flex';
+            document.getElementById('tabuleiro').innerHTML = '';
+        }
+
+        function novoJogo() {
+            let sel = temas[estado.tema].slice(0, estado.pares);
+            let lista = [...sel, ...sel];
+            for (let i = lista.length - 1; i > 0; i--) {
+                let j = Math.floor(Math.random() * (i + 1));
+                [lista[i], lista[j]] = [lista[j], lista[i]];
+            }
+            let tab = document.getElementById('tabuleiro');
+            tab.className = '';
+            tab.classList.add(dificuldades[estado.dificuldade].grid);
+            tab.innerHTML = '';
+
+            lista.forEach(s => {
+                let cont = document.createElement('div');
+                cont.className = 'carta-container';
+                let inn = document.createElement('div');
+                inn.className = 'carta-inner';
+                let costas = document.createElement('div');
+                costas.className = 'carta-face carta-costas';
+                let frente = document.createElement('div');
+                frente.className = 'carta-face carta-frente';
+                frente.textContent = s;
+                inn.appendChild(costas);
+                inn.appendChild(frente);
+                cont.appendChild(inn);
+                cont.onclick = function() {
+                    if (!inn.classList.contains('virada')) {
+                        inn.classList.add('virada');
+                    } else {
+                        inn.classList.remove('virada');
+                    }
+                };
+                tab.appendChild(cont);
+            });
+
+            // Fase de memorização
+            document.getElementById('overlay-memorizacao').classList.add('mostrar');
+            let tr = estado.tempoMemorizacao;
+            const cont = document.getElementById('contador-memorizacao');
+            const barra = document.getElementById('barra-progresso-preenchimento');
+            cont.textContent = tr;
+            barra.style.width = '100%';
+            const iv = setInterval(() => {
+                tr--;
+                cont.textContent = tr;
+                barra.style.width = (tr / estado.tempoMemorizacao * 100) + '%';
+                if (tr <= 0) {
+                    clearInterval(iv);
+                    document.getElementById('overlay-memorizacao').classList.remove('mostrar');
+                    document.querySelectorAll('.carta-inner').forEach(i => i.classList.remove('virada'));
+                }
+            }, 1000);
+        }
+    </script>
+
+</body>
+</html>
